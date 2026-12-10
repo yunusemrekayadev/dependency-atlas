@@ -1,0 +1,139 @@
+{
+  "root": "warehouse_console",
+  "packages": [
+    {
+      "name": "warehouse_console",
+      "version": "2.4.0",
+      "kind": "root",
+      "source": "root",
+      "dependencies": [
+        "inventory_ui",
+        "route_dashboard",
+        "dispatch_client",
+        "build_runner",
+        "flutter"
+      ]
+    },
+    {
+      "name": "inventory_ui",
+      "version": "2.0.0",
+      "kind": "direct",
+      "source": "hosted",
+      "dependencies": [
+        "inventory_core",
+        "shared_widgets",
+        "flutter"
+      ]
+    },
+    {
+      "name": "route_dashboard",
+      "version": "1.6.0",
+      "kind": "direct",
+      "source": "hosted",
+      "dependencies": [
+        "route_core",
+        "shared_widgets",
+        "flutter"
+      ]
+    },
+    {
+      "name": "dispatch_client",
+      "version": "3.2.0",
+      "kind": "direct",
+      "source": "hosted",
+      "dependencies": [
+        "route_core",
+        "http",
+        "wire_codec"
+      ]
+    },
+    {
+      "name": "inventory_core",
+      "version": "2.1.0",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": [
+        "wire_codec",
+        "collection"
+      ]
+    },
+    {
+      "name": "route_core",
+      "version": "1.6.0",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": [
+        "wire_codec",
+        "collection"
+      ]
+    },
+    {
+      "name": "shared_widgets",
+      "version": "1.0.0",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
+      "name": "wire_codec",
+      "version": "1.5.0",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": [
+        "characters"
+      ]
+    },
+    {
+      "name": "http",
+      "version": "1.7.0",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": [
+        "collection"
+      ]
+    },
+    {
+      "name": "collection",
+      "version": "1.19.1",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": []
+    },
+    {
+      "name": "characters",
+      "version": "1.4.1",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": []
+    },
+    {
+      "name": "flutter",
+      "version": "0.0.0",
+      "kind": "direct",
+      "source": "sdk",
+      "dependencies": [
+        "characters"
+      ]
+    },
+    {
+      "name": "build_runner",
+      "version": "2.16.2",
+      "kind": "dev",
+      "source": "hosted",
+      "dependencies": [
+        "build"
+      ]
+    },
+    {
+      "name": "build",
+      "version": "4.0.1",
+      "kind": "transitive",
+      "source": "hosted",
+      "dependencies": []
+    }
+  ],
+  "sdks": [],
+  "executables": []
+}
