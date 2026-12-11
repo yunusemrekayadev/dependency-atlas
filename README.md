@@ -4,9 +4,35 @@ Dependency Atlas is a Flutter tool for answering a common upgrade question. Whic
 
 [![Dependency Atlas CI](https://github.com/yunusemrekayadev/dependency-atlas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yunusemrekayadev/dependency-atlas/actions/workflows/ci.yml)
 
-| Project history | Reverse impact |
-| --- | --- |
-| ![Dependency Atlas project catalog and snapshot history](docs/screenshots/projects.png) | ![Reverse dependency paths to wire_codec](docs/screenshots/impact.png) |
+## Screenshots
+
+### Light theme
+
+| Projects | Package graph | Reverse impact |
+| --- | --- | --- |
+| <img src="docs/screenshots/projects.png" width="200" alt="Project catalog with the blueprint hero, the import button, and snapshot history"> | <img src="docs/screenshots/graph.png" width="200" alt="Package graph with the selected package card and kind-colored dependencies"> | <img src="docs/screenshots/impact.png" width="200" alt="Reverse dependency paths to wire_codec with hop pills"> |
+
+| Compare releases | Settings | Import snapshot |
+| --- | --- | --- |
+| <img src="docs/screenshots/compare.png" width="200" alt="Release comparison with changed package versions"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings with preference and connection cards"> | <img src="docs/screenshots/import.png" width="200" alt="Snapshot import form in a section card"> |
+
+### Dark theme
+
+| Projects | Package graph | Reverse impact |
+| --- | --- | --- |
+| <img src="docs/screenshots/projects-dark.png" width="200" alt="Project catalog with the blueprint hero, the import button, and snapshot history in the dark theme"> | <img src="docs/screenshots/graph-dark.png" width="200" alt="Package graph with the selected package card and kind-colored dependencies in the dark theme"> | <img src="docs/screenshots/impact-dark.png" width="200" alt="Reverse dependency paths to wire_codec with hop pills in the dark theme"> |
+
+| Compare releases | Settings | Import snapshot |
+| --- | --- | --- |
+| <img src="docs/screenshots/compare-dark.png" width="200" alt="Release comparison with changed package versions in the dark theme"> | <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings with preference and connection cards in the dark theme"> | <img src="docs/screenshots/import-dark.png" width="200" alt="Snapshot import form in a section card in the dark theme"> |
+
+### Turkish
+
+| Projeler | Ters bağımlılık etkisi | Karşılaştır (koyu) | Ayarlar (koyu) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/projects-tr.png" width="200" alt="Turkish project catalog"> | <img src="docs/screenshots/impact-tr.png" width="200" alt="Turkish reverse impact"> | <img src="docs/screenshots/compare-tr-dark.png" width="200" alt="Turkish release comparison in the dark theme"> | <img src="docs/screenshots/settings-tr-dark.png" width="200" alt="Turkish settings in the dark theme"> |
+
+Every screen is also captured as `*-tr.png` and `*-tr-dark.png` in [`docs/screenshots`](docs/screenshots).
 
 ## Features
 
@@ -16,6 +42,15 @@ Dependency Atlas is a Flutter tool for answering a common upgrade question. Whic
 - Compare snapshots for added and removed packages, plus changes to versions, dependency types, and outgoing edges.
 - Inspect recently opened graphs offline. The app labels impact computed from the device cache.
 - English and Turkish, light/dark/system appearance, and a demo with two snapshots.
+
+## Design and theming
+
+The interface uses Material 3 with a deep blueprint-teal palette and a bright mint accent. All tokens live in [`lib/core/theme.dart`](lib/core/theme.dart).
+
+- `buildAtlasTheme(Brightness)` derives the color scheme from a teal seed (`#1D6B62`) with tuned cool surfaces and styles cards, chips, filled inputs, dropdown menus, buttons, dialogs, and snack bars in one place.
+- The `AtlasPalette` theme extension holds the hero gradient, the mint accent, a color for each package kind (root, direct, dev, transitive), and the added, removed, and changed diff colors. Each token has a light and a dark value, and widgets read them through `context.atlas`.
+- The graph page shows snapshot facts as pills, the selected package on the hero gradient, dependencies with kind-colored icons, impact paths with hop pills, and release diffs grouped by change type.
+- The app follows the system light or dark mode by default, and Settings can force either one. Every screen is designed for both English and Turkish.
 
 ## Technology and decisions
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme.dart';
 import '../domain/atlas.dart';
 import 'providers.dart';
 import 'strings.dart';
@@ -64,13 +65,37 @@ class _InspectorState extends ConsumerState<_Inspector> {
       _Panel.impact: l.impact,
       _Panel.compare: l.compare,
     };
+    final palette = context.atlas;
+    final icons = {
+      _Panel.graph: Icons.account_tree_outlined,
+      _Panel.impact: Icons.call_split_rounded,
+      _Panel.compare: Icons.difference_outlined,
+    };
     return PageColumn(
       children: [
         Text(snapshot.info.project, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 5),
-        Text(
-          '${snapshot.info.label} · ${snapshot.info.packageCount} ${l.packages.toLowerCase()} · '
-          '${snapshot.info.edgeCount} ${l.edges.toLowerCase()}',
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            TagPill(
+              icon: Icons.sell_outlined,
+              label: snapshot.info.label,
+              color: palette.root,
+            ),
+            TagPill(
+              icon: Icons.inventory_2_outlined,
+              label:
+                  '${snapshot.info.packageCount} ${l.packages.toLowerCase()}',
+              color: palette.direct,
+            ),
+            TagPill(
+              icon: Icons.share_outlined,
+              label: '${snapshot.info.edgeCount} ${l.edges.toLowerCase()}',
+              color: palette.dev,
+            ),
+          ],
         ),
         const SizedBox(height: 18),
         Wrap(
@@ -80,6 +105,8 @@ class _InspectorState extends ConsumerState<_Inspector> {
             for (final value in _Panel.values)
               ChoiceChip(
                 key: ValueKey('tab-${value.name}'),
+                avatar: Icon(icons[value], size: 18),
+                showCheckmark: false,
                 label: Text(tabs[value]!),
                 selected: _panel == value,
                 onSelected: (_) => setState(() => _panel = value),
@@ -112,42 +139,64 @@ class _InspectorState extends ConsumerState<_Inspector> {
             },
           ),
           const SizedBox(height: 14),
-          Card(
-            color: theme.colorScheme.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    node.name,
-                    key: const ValueKey('selected-package'),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: palette.hero,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: palette.accent,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  const SizedBox(height: 5),
-                  Text('${node.version} · ${l.kind(node.kind)}'),
-                ],
-              ),
+                  child: Icon(Icons.widgets_outlined, color: palette.onAccent),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        node.name,
+                        key: const ValueKey('selected-package'),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: palette.onHero,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${node.version} · ${l.kind(node.kind)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: palette.onHeroMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 18),
-          if (_panel == _Panel.graph) ...[
-            Text(l.depends, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            if (node.dependencies.isEmpty) Text(l.noDependencies),
-            for (final name in node.dependencies)
-              ListTile(
-                key: ValueKey('dependency-$name'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.arrow_outward),
-                title: Text(name),
-                subtitle: Text(graph.packages[name]!.version),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _select(name),
-              ),
-          ] else
+          if (_panel == _Panel.graph)
+            SectionCard(
+              icon: Icons.arrow_outward_rounded,
+              title: l.depends,
+              children: [
+                if (node.dependencies.isEmpty) Text(l.noDependencies),
+                for (final name in node.dependencies)
+                  _DependencyTile(
+                    name: name,
+                    package: graph.packages[name]!,
+                    onTap: () => _select(name),
+                  ),
+              ],
+            )
+          else
             _Impact(snapshot: snapshot, target: _target, select: _select),
         ],
       ],
@@ -174,7 +223,11 @@ class _Impact extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.impactHelp),
+        Text(
+          l.impactHelp,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
         const SizedBox(height: 10),
         result.when(
           loading: () => LinearProgressIndicator(semanticsLabel: l.loading),
@@ -261,17 +314,19 @@ class _ImpactResultsState extends ConsumerState<_ImpactResults> {
               ? l.demoImpact
               : l.graphImpact,
           key: const ValueKey('impact-source'),
-          style: theme.textTheme.labelMedium,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
         ),
         const SizedBox(height: 8),
         if (hits.isEmpty) Text(l.noImpact),
         for (final hit in hits.take(_visible))
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: Card(
-              color: theme.colorScheme.surfaceContainerLow,
+              margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   key: ValueKey('hit-${hit.name}'),
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,10 +336,15 @@ class _ImpactResultsState extends ConsumerState<_ImpactResults> {
                       runSpacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(hit.name, style: theme.textTheme.titleSmall),
-                        Text(
-                          hit.distance == 1 ? l.oneHop : l.hops(hit.distance),
-                          style: theme.textTheme.labelSmall,
+                        Text(hit.name, style: theme.textTheme.titleMedium),
+                        TagPill(
+                          icon: Icons.route_outlined,
+                          label: hit.distance == 1
+                              ? l.oneHop
+                              : l.hops(hit.distance),
+                          color: hit.distance == 1
+                              ? context.atlas.changed
+                              : context.atlas.direct,
                         ),
                       ],
                     ),
@@ -297,7 +357,11 @@ class _ImpactResultsState extends ConsumerState<_ImpactResults> {
                         for (final (index, name)
                             in hit.path.take(6).indexed) ...[
                           if (index > 0)
-                            const Icon(Icons.arrow_forward, size: 15),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 15,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ActionChip(
                             label: Text(name),
                             onPressed: () => widget.select(name),
@@ -358,7 +422,11 @@ class _CompareState extends ConsumerState<_Compare> {
         DropdownButtonFormField<String>(
           key: ValueKey(selected),
           initialValue: selected,
-          decoration: InputDecoration(labelText: l.baseline),
+          borderRadius: BorderRadius.circular(16),
+          decoration: InputDecoration(
+            labelText: l.baseline,
+            prefixIcon: const Icon(Icons.history_rounded),
+          ),
           items: [
             for (final row in candidates)
               DropdownMenuItem(value: row.id, child: Text(row.label)),
@@ -394,33 +462,94 @@ class _Diff extends StatelessWidget {
         changes.changed.isEmpty) {
       return Text(l.noChanges);
     }
+    final palette = context.atlas;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (title, items) in [
-          (l.added, changes.added),
-          (l.removed, changes.removed),
-          (l.changed, changes.changed),
+        for (final (title, items, color, icon) in [
+          (
+            l.added,
+            changes.added,
+            palette.added,
+            Icons.add_circle_outline_rounded,
+          ),
+          (
+            l.removed,
+            changes.removed,
+            palette.removed,
+            Icons.remove_circle_outline_rounded,
+          ),
+          (l.changed, changes.changed, palette.changed, Icons.sync_alt_rounded),
         ])
-          if (items.isNotEmpty) ...[
-            Text(title, style: theme.textTheme.titleMedium),
-            for (final name in items)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.difference_outlined),
-                title: Text(name),
-                subtitle: Text(
-                  [
-                    if (before.graph.packages[name] case final old?)
-                      old.version,
-                    if (after.graph.packages[name] case final next?)
-                      next.version,
-                  ].join(' → '),
-                ),
-              ),
-            const SizedBox(height: 10),
-          ],
+          if (items.isNotEmpty)
+            SectionCard(
+              icon: icon,
+              color: color,
+              title: title,
+              children: [
+                for (final name in items)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.13),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, size: 19, color: color),
+                    ),
+                    title: Text(name, style: theme.textTheme.titleSmall),
+                    subtitle: Text(
+                      [
+                        if (before.graph.packages[name] case final old?)
+                          old.version,
+                        if (after.graph.packages[name] case final next?)
+                          next.version,
+                      ].join(' → '),
+                    ),
+                  ),
+              ],
+            ),
       ],
+    );
+  }
+}
+
+class _DependencyTile extends StatelessWidget {
+  const _DependencyTile({
+    required this.name,
+    required this.package,
+    required this.onTap,
+  });
+  final String name;
+  final PackageNode package;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = labels(context);
+    final theme = Theme.of(context);
+    final tint = context.atlas.kind(package.kind);
+    return ListTile(
+      key: ValueKey('dependency-$name'),
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(kindIcon(package.kind), size: 20, color: tint),
+      ),
+      title: Text(name, style: theme.textTheme.titleSmall),
+      subtitle: Text('${package.version} · ${l.kind(package.kind)}'),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+      onTap: onTap,
     );
   }
 }

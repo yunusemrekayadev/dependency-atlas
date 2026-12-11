@@ -74,5 +74,8 @@
   },
   "showMore": "Show more paths",
   "fullPath": "Full dependency path",
-  "close": "Close"
+  "close": "Close",
+  "preferences": "Preferences",
+  "connection": "Connection",
+  "snapshotSource": "Snapshot source"
 }

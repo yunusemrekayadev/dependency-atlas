@@ -67,5 +67,8 @@
   "hops": "{count} adım",
   "showMore": "Daha fazla yol göster",
   "fullPath": "Tam bağımlılık yolu",
-  "close": "Kapat"
+  "close": "Kapat",
+  "preferences": "Tercihler",
+  "connection": "Bağlantı",
+  "snapshotSource": "Anlık görüntü kaynağı"
 }

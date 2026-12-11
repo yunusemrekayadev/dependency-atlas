@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/preferences.dart';
+import '../../../core/theme.dart';
 import '../domain/atlas.dart';
 import 'providers.dart';
 import 'strings.dart';
@@ -57,72 +58,111 @@ class _AtlasSettingsState extends ConsumerState<AtlasSettingsPage> {
       appBar: AppBar(title: Text(l.settings)),
       body: PageColumn(
         children: [
-          DropdownButtonFormField<ThemeMode>(
-            key: const ValueKey('theme'),
-            initialValue: preferences.theme,
-            decoration: InputDecoration(labelText: l.appearance),
-            items: [
-              for (final entry in names.entries)
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+          SectionCard(
+            icon: Icons.tune_rounded,
+            title: l.preferences,
+            children: [
+              DropdownButtonFormField<ThemeMode>(
+                key: const ValueKey('theme'),
+                initialValue: preferences.theme,
+                borderRadius: BorderRadius.circular(16),
+                decoration: InputDecoration(
+                  labelText: l.appearance,
+                  prefixIcon: const Icon(Icons.palette_outlined),
+                ),
+                items: [
+                  for (final entry in names.entries)
+                    DropdownMenuItem(
+                      value: entry.key,
+                      child: Text(entry.value),
+                    ),
+                ],
+                onChanged: (value) async {
+                  if (value != null &&
+                      !await ref
+                          .read(preferencesProvider.notifier)
+                          .theme(value) &&
+                      context.mounted) {
+                    feedback(context, l.storage);
+                  }
+                },
+              ),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('language'),
+                initialValue: preferences.language,
+                borderRadius: BorderRadius.circular(16),
+                decoration: InputDecoration(
+                  labelText: l.language,
+                  prefixIcon: const Icon(Icons.translate_rounded),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                  DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+                ],
+                onChanged: (value) async {
+                  if (value != null &&
+                      !await ref
+                          .read(preferencesProvider.notifier)
+                          .language(value) &&
+                      context.mounted) {
+                    feedback(context, l.storage);
+                  }
+                },
+              ),
             ],
-            onChanged: (value) async {
-              if (value != null &&
-                  !await ref.read(preferencesProvider.notifier).theme(value) &&
-                  context.mounted) {
-                feedback(context, l.storage);
-              }
-            },
           ),
-          const SizedBox(height: 14),
-          DropdownButtonFormField<String>(
-            key: const ValueKey('language'),
-            initialValue: preferences.language,
-            decoration: InputDecoration(labelText: l.language),
-            items: const [
-              DropdownMenuItem(value: 'en', child: Text('English')),
-              DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+          SectionCard(
+            icon: Icons.storage_rounded,
+            title: l.connection,
+            children: [
+              if (state.demo)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.science_outlined),
+                  title: Text(l.demo),
+                )
+              else if (state.connected) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.check_circle_rounded,
+                    color: context.atlas.added,
+                  ),
+                  title: Text(l.connected),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('disconnect'),
+                  onPressed: _busy ? null : () => _access(connect: false),
+                  icon: const Icon(Icons.link_off_rounded),
+                  label: Text(l.disconnect),
+                ),
+              ] else ...[
+                TextField(
+                  key: const ValueKey('access-key'),
+                  controller: _key,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    labelText: l.accessKey,
+                    prefixIcon: const Icon(Icons.key_outlined),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  key: const ValueKey('connect'),
+                  onPressed: _busy ? null : () => _access(connect: true),
+                  icon: const Icon(Icons.login_rounded),
+                  label: Text(l.connect),
+                ),
+              ],
+              if (_busy) ...[
+                const SizedBox(height: 12),
+                LinearProgressIndicator(semanticsLabel: l.loading),
+              ],
             ],
-            onChanged: (value) async {
-              if (value != null &&
-                  !await ref
-                      .read(preferencesProvider.notifier)
-                      .language(value) &&
-                  context.mounted) {
-                feedback(context, l.storage);
-              }
-            },
           ),
-          const SizedBox(height: 22),
-          if (state.demo)
-            Text(l.demo)
-          else if (state.connected) ...[
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.storage_outlined),
-              title: Text(l.connected),
-            ),
-            OutlinedButton(
-              key: const ValueKey('disconnect'),
-              onPressed: _busy ? null : () => _access(connect: false),
-              child: Text(l.disconnect),
-            ),
-          ] else ...[
-            TextField(
-              key: const ValueKey('access-key'),
-              controller: _key,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(labelText: l.accessKey),
-            ),
-            const SizedBox(height: 10),
-            FilledButton(
-              key: const ValueKey('connect'),
-              onPressed: _busy ? null : () => _access(connect: true),
-              child: Text(l.connect),
-            ),
-          ],
-          if (_busy) LinearProgressIndicator(semanticsLabel: l.loading),
         ],
       ),
     );
@@ -206,72 +246,78 @@ class _ImportPageState extends ConsumerState<ImportPage> {
       appBar: AppBar(title: Text(l.importAction)),
       body: PageColumn(
         children: [
-          Text(l.importGuide),
-          const SizedBox(height: 16),
-          TextField(
-            key: const ValueKey('snapshot-label'),
-            controller: _label,
-            maxLength: 48,
-            readOnly: _busy,
-            decoration: InputDecoration(
-              labelText: l.label,
-              hintText: l.labelHint,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
+            child: Text(
+              l.importGuide,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
           ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: _busy ? null : _choose,
-              icon: const Icon(Icons.folder_open_outlined),
-              label: Text(l.chooseFile),
-            ),
-          ),
-          if (_fileName case final file?)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('${l.loadedFile} · $file'),
-            ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const ValueKey('snapshot-json'),
-            controller: _source,
-            minLines: 4,
-            maxLines: 7,
-            keyboardType: TextInputType.multiline,
-            readOnly: _busy,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: InputDecoration(
-              labelText: l.paste,
-              alignLabelWithHint: true,
-            ),
-            onChanged: (_) {
-              if (_fileContents != null) {
-                setState(() {
-                  _fileContents = null;
-                  _fileName = null;
-                });
-              }
-            },
-          ),
-          if (_issue case final issue?)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                l.issue(issue),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+          SectionCard(
+            icon: Icons.upload_file_outlined,
+            title: l.snapshotSource,
+            children: [
+              TextField(
+                key: const ValueKey('snapshot-label'),
+                controller: _label,
+                maxLength: 48,
+                readOnly: _busy,
+                decoration: InputDecoration(
+                  labelText: l.label,
+                  hintText: l.labelHint,
+                  prefixIcon: const Icon(Icons.sell_outlined),
+                ),
               ),
-            ),
-          const SizedBox(height: 14),
-          if (_busy) LinearProgressIndicator(semanticsLabel: l.importing),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton(
-              key: const ValueKey('snapshot-save'),
-              onPressed: _busy ? null : _save,
-              child: Text(l.submit),
-            ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : _choose,
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(l.chooseFile),
+                ),
+              ),
+              if (_fileName case final file?)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text('${l.loadedFile} · $file'),
+                ),
+              const SizedBox(height: 10),
+              TextField(
+                key: const ValueKey('snapshot-json'),
+                controller: _source,
+                minLines: 4,
+                maxLines: 7,
+                keyboardType: TextInputType.multiline,
+                readOnly: _busy,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  labelText: l.paste,
+                  alignLabelWithHint: true,
+                ),
+                onChanged: (_) {
+                  if (_fileContents != null) {
+                    setState(() {
+                      _fileContents = null;
+                      _fileName = null;
+                    });
+                  }
+                },
+              ),
+            ],
+          ),
+          if (_issue case final issue?) IssueNotice(l.issue(issue)),
+          const SizedBox(height: 6),
+          if (_busy) ...[
+            LinearProgressIndicator(semanticsLabel: l.importing),
+            const SizedBox(height: 12),
+          ],
+          FilledButton.icon(
+            key: const ValueKey('snapshot-save'),
+            onPressed: _busy ? null : _save,
+            icon: const Icon(Icons.cloud_upload_outlined),
+            label: Text(l.submit),
           ),
         ],
       ),
